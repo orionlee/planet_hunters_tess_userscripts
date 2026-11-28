@@ -10,7 +10,7 @@
 // @grant       GM_getValue
 // @grant       GM_setValue
 // @noframes
-// @version     1.16.0
+// @version     1.17.0
 // @author      orionlee
 // @description
 // @icon        https://panoptes-uploads.zooniverse.org/production/project_avatar/442e8392-6c46-4481-8ba3-11c6613fba56.jpeg
@@ -1022,6 +1022,19 @@ function customizeSubjectTalk() {
     return meta;
   }
 
+  function getTicIdFromTalkTitle() {
+    // Infer TIC ID (if any) from the talk title.
+    // For cases that the page is not about a subject
+    // such that `getTicIdFromMetadataPopIn()` will not work.
+    const talkTitle = document.querySelector('.talk-page-header')?.textContent || '';
+    const [, ticId] = talkTitle.match(/TIC\s*(\d+)/i) || [null, null];
+    if (!ticId) {
+      return null;
+    }
+    const sector = '';
+    return { ticId, sector };
+  }
+
   function showHideTicPopin(meta, autoClickDefaults = false) {
     function doAutoClickDefaults() {
       // call _pht_talk the last, it will then be put right next to the current tab
@@ -1172,8 +1185,11 @@ When TIC will be observed:<br>
     }
   } // function showTicPopin()
 
+
   function extractTicIdIfAny(autoClickDefaults = false) {
-    const meta = getTicIdFromMetadataPopIn();
+    // Infer TIC ID from subject metadata,
+    // with talk title as a fallback if there is no subject metadata.
+    const meta = getTicIdFromMetadataPopIn() || getTicIdFromTalkTitle();
     showHideTicPopin(meta, autoClickDefaults);
   } // function extractTicIdIfAny()
 
@@ -1265,20 +1281,7 @@ When TIC will be observed:<br>
   }
 
   urlChangeNotifier.addListener(() => {
-    if (
-      location.pathname.startsWith(
-        '/projects/nora-dot-eisner/planet-hunters-tess/talk/subjects/',
-      ) ||
-      location.pathname.startsWith(
-        '/projects/nora-dot-eisner/planet-hunters-tess/talk/2112/',
-      ) || // Notes (of subjects)
-      location.pathname.startsWith(
-        '/projects/nora-dot-eisner/planet-hunters-tess/talk/2110/',
-      ) || // Planets!
-      location.pathname.startsWith(
-        '/projects/nora-dot-eisner/planet-hunters-tess/talk/2107/',
-      ) // Strange Stars
-    ) {
+    if (location.pathname.match(/^\/projects\/nora-dot-eisner\/planet-hunters-tess\/talk\/.+/)) {
       onPanoptesMainLoaded(customizeIfTicPresent);
     }
   });

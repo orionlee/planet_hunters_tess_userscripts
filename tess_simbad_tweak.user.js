@@ -11,12 +11,13 @@
 // @match       http*://simbad.cds.unistra.fr/simbad/*
 // @match       http*://simbad.cds.unistra.fr/guide/otypes.htx*
 // @match       http*://simbad.cfa.harvard.edu/simbad/*
+// @match       http*://simbad.idia.ac.za/simbad/*
 // @grant       GM_addStyle
 // @grant       GM_setClipboard
 // @grant       GM_getValue
 // @grant       GM_setValue
 // @noframes
-// @version     1.20.1
+// @version     1.20.2
 // @author      -
 // @description
 // @icon        https://panoptes-uploads.zooniverse.org/production/project_avatar/442e8392-6c46-4481-8ba3-11c6613fba56.jpeg

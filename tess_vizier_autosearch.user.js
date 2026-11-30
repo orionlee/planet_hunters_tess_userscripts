@@ -4,9 +4,10 @@
 // @match       https://vizier.cds.unistra.fr/viz-bin/VizieR-*?-source=*
 // @match       https://cdsarc.cds.unistra.fr/viz-bin/VizieR-*?-source=*
 // @match       https://vizier.cfa.harvard.edu/viz-bin/VizieR-*?-source=*
+// @match       https://vizier.idia.ac.za/viz-bin/VizieR-*?-source=*
 // @noframes
 // @grant       GM_addStyle
-// @version     1.6.1
+// @version     1.6.2
 // @author      -
 // @description Apply frequently used tweaks to Vizier Search form.
 //              Perform auto-search a Vizier source when signified by hash.
@@ -145,4 +146,3 @@ function autoSubmitSearchFromHash() {
 }
 
 autoSubmitSearchFromHash();
-

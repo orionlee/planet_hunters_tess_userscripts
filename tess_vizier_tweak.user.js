@@ -10,9 +10,12 @@
 // @match       https://vizier.cfa.harvard.edu/viz-bin/VizieR-S?*
 // @match       https://vizier.cfa.harvard.edu/viz-bin/VizieR-*
 // @match       https://vizier.cfa.harvard.edu/viz-bin/VizieR?*
+// @match       https://vizier.idia.ac.za/viz-bin/VizieR-S?*
+// @match       https://vizier.idia.ac.za/viz-bin/VizieR-*
+// @match       https://vizier.idia.ac.za/viz-bin/VizieR?*
 // @noframes
 // @grant       GM_addStyle
-// @version     1.17.0
+// @version     1.17.1
 // @author      -
 // @description
 // @icon        http://vizier.u-strasbg.fr/favicon.ico

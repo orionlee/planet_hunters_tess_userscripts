@@ -6,7 +6,7 @@
 // @grant       GM_getValue
 // @grant       GM_setValue
 // @noframes
-// @version     1.26.4
+// @version     1.26.5
 // @author      -
 // @description For zooniverse talk, provides shortcuts in typing comments. 1) when the user tries to paste a link / link to image,
 //              it will be converted to markdown automatically. 2) Keyboard shortcuts for bold (Ctrl-B) and italic (Ctrl-I).
@@ -99,11 +99,7 @@ titleForLinkifiedUrlImplList.push((url) => {
 });
 titleForLinkifiedUrlImplList.push((url) => {
   // Case link of a paper referenced  by SIMBAD
-  if (
-    url.includes('simbad.u-strasbg.fr/simbad/sim-ref?bibcode=') ||
-    url.includes('simbad.cds.unistra.fr/simbad/sim-ref?bibcode=') ||
-    url.includes('simbad.cfa.harvard.edu/simbad/sim-ref?bibcode=')
-  ) {
+  if (url.match(/simbad[.][^/]+\/simbad\/sim-ref[?]bibcode=/)) {
     // https://simbad.cds.unistra.fr/simbad/sim-ref?bibcode=2022ApJS..263...34C
     // abbrev followed the pattern used by SIMBAD, 2022ApJS in the above case
     let [, abbrev] = url.match(/bibcode=(\d+[^.]*)/) || [null, null];
@@ -116,11 +112,7 @@ titleForLinkifiedUrlImplList.push((url) => {
   }
 
   // Case of typical  SIMBAD links
-  if (
-    url.includes('simbad.u-strasbg.fr/simbad/sim-') ||
-    url.includes('simbad.cds.unistra.fr/simbad/sim-') ||
-    url.includes('simbad.cfa.harvard.edu/simbad/sim-')
-  ) {
+  if (url.match(/simbad[.][^/]+\/simbad\/sim-/)) {
     // try to get object ID if it's in URL
 
     // for pattern such as ?Ident=%4095658&Name=HD%20235542B

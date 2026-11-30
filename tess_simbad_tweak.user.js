@@ -17,7 +17,7 @@
 // @grant       GM_getValue
 // @grant       GM_setValue
 // @noframes
-// @version     1.20.2
+// @version     1.20.3
 // @author      -
 // @description
 // @icon        https://panoptes-uploads.zooniverse.org/production/project_avatar/442e8392-6c46-4481-8ba3-11c6613fba56.jpeg
@@ -397,7 +397,7 @@ function tweakIdentifiersUI() {
       'afterend',
       `\
 <a href="${url}" target="_blank">
-<img src="//simbad.cds.unistra.fr/icons/vizier_20.png" title="${description} " border="0">
+<img src="//${location.hostname}/icons/vizier_20.png" title="${description} " border="0">
 </a>`,
     );
   } // function addVizierLink()
@@ -410,10 +410,10 @@ function tweakIdentifiersUI() {
     vizierDescription,
   ) {
     // to evaluate the string vizierUrlTemplate as a template string
-    // expecting vizierName to be substituted.
+    // expecting vizierHost, vizierName to be substituted.
     // based on: https://stackoverflow.com/a/41015840
-    const interpolate = (template, vizierName) => {
-      return new Function('vizierName', `return \`${template}\`;`)(vizierName);
+    const interpolate = (template, vizierHost, vizierName) => {
+      return new Function('vizierHost', 'vizierName', `return \`${template}\`;`)(vizierHost, vizierName);
     };
     const curAlias = normalizeId(tt);
 
@@ -423,8 +423,9 @@ function tweakIdentifiersUI() {
       return false;
     }
 
+    const vizierHost = location.hostname.replace('simbad', 'vizier');
     const vizierName = vizierNameConverter(matchedName);
-    const vizierUrl = interpolate(vizierUrlTemplate, vizierName);
+    const vizierUrl = interpolate(vizierUrlTemplate, vizierHost, vizierName);
     addVizierLink(tt, vizierUrl, vizierDescription);
     return true;
   } // function matchNameToAddVizierLink()
@@ -439,7 +440,7 @@ function tweakIdentifiersUI() {
         // In Vizier OGLE ECL table J/AcA/66/405/ecl, the name is standardize differently from the one in SIMBAD
         // in the form of OGLE-BLG-ECL-123456  (fixed 6 digits)
         (n) => `OGLE-BLG-ECL-${n.padStart(6, '0')}`,
-        'https://vizier.cds.unistra.fr/viz-bin/VizieR-4?-source=J/AcA/66/405/ecl&Star=${vizierName}',
+        'https://${vizierHost}/viz-bin/VizieR-4?-source=J/AcA/66/405/ecl&Star=${vizierName}',
         'Vizier data from 2016AcA,OGLE',
       );
 
@@ -450,7 +451,7 @@ function tweakIdentifiersUI() {
         // In Vizier OGLE ELL table J/AcA/66/405/ell, the name is standardize differently from the one in SIMBAD
         // in the form of OGLE-BLG-ELL-123456  (fixed 6 digits)
         (n) => `OGLE-BLG-ELL-${n.padStart(6, '0')}`,
-        'https://vizier.cds.unistra.fr/viz-bin/VizieR-4?-source=J/AcA/66/405/ell&Star=${vizierName}',
+        'https://${vizierHost}/viz-bin/VizieR-4?-source=J/AcA/66/405/ell&Star=${vizierName}',
         'Vizier data from 2016AcA,OGLE',
       );
 
@@ -461,7 +462,7 @@ function tweakIdentifiersUI() {
         // In Vizier OGLE GD CEP tables J/AcA/68/315, the name is standardize differently from the one in SIMBAD
         // in the form of OGLE-GD-CEP-0634  (fixed 4 digits)
         (n) => `OGLE-GD-CEP-${n.padStart(4, '0')}`,
-        'https://vizier.cds.unistra.fr/viz-bin/VizieR-4?-source=J/AcA/68/315&Star=${vizierName}',
+        'https://${vizierHost}/viz-bin/VizieR-4?-source=J/AcA/68/315&Star=${vizierName}',
         'Vizier data from 2018AcA,OGLE',
       );
 
@@ -471,7 +472,7 @@ function tweakIdentifiersUI() {
         /OGLE GD-ECL-(\d+)/,
         // In Vizier OGLE GD ECL tables J/AcA/63/115/, the Star column has the number only (no padding)
         (n) => n,
-        'https://vizier.cds.unistra.fr/viz-bin/VizieR-4?-source=J/AcA/63/115&Star=${vizierName}',
+        'https://${vizierHost}/viz-bin/VizieR-4?-source=J/AcA/63/115&Star=${vizierName}',
         'Vizier data from 2013AcA,OGLE',
       );
 
@@ -480,7 +481,7 @@ function tweakIdentifiersUI() {
         // match ATO names, e.g., ATO J285.4962-18.4176
         /ATO (J.+)/,
         (n) => n, // Vizier name is the entire J number
-        'https://vizier.cds.unistra.fr/viz-bin/VizieR-4?-source=J/AJ/156/241&ATOID=${vizierName}',
+        'https://${vizierHost}/viz-bin/VizieR-4?-source=J/AJ/156/241&ATOID=${vizierName}',
         'Vizier data from 2018AJ,ATLAS',
       );
 
@@ -489,7 +490,7 @@ function tweakIdentifiersUI() {
         // match names from ASAS-3 names, e.g., ASAS J151543-2035.5
         /ASAS J(.+)/,
         (n) => n, // Vizier name is the entire J number without the J
-        'https://vizier.cds.unistra.fr/viz-bin/VizieR-4?-source=II/264/asas3&-source=II/264/ivar&-source=J/AcA/50/177&ASAS=${vizierName}',
+        'https://${vizierHost}/viz-bin/VizieR-4?-source=II/264/asas3&-source=II/264/ivar&-source=J/AcA/50/177&ASAS=${vizierName}',
         'Vizier data from 2002AcA / 2000AcA, ASAS-3',
       );
     });
@@ -909,6 +910,31 @@ function tweakBibReference() {
   );
 }
 tweakBibReference();
+
+// For mirrors such as CFA Harvard, some links incorrectly point to the original version at unistra.fr.
+// This function is to fix the links.
+function fixMirrorSitesBrokenLinks() {
+  if (location.hostname === 'simbad.cds.unistra.fr') {
+    return;
+  }
+  // case a mirror
+
+  // 1. For Bib References in Other object type rows,
+  //   they incorrectly point to the SIMBAD version at unistra.fr
+  document.querySelectorAll('a[href^="https://simbad.cds.unistra.fr/simbad/sim-ref"]').forEach(a => {
+    const url = a.getAttribute('href');
+    const fixedUrl = url.replace('simbad.cds.unistra.fr', location.hostname);
+    a.setAttribute('href', fixedUrl);
+  });
+
+  // 2. Vizier links: incorrectly point to the version at unistra.fr
+  document.querySelectorAll('a[href^="https://vizier.cds.unistra.fr/"]').forEach(a => {
+    const url = a.getAttribute('href');
+    const fixedUrl = url.replace('vizier.cds.unistra.fr', location.hostname.replace('simbad', 'vizier'));
+    a.setAttribute('href', fixedUrl);
+  });
+}
+fixMirrorSitesBrokenLinks();
 
 function addAngularDistanceToTitleForSingleObject() {
   // for single object case, add distance to to the center to title
